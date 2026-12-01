@@ -40,16 +40,16 @@ def G(b,us):
     if to is not None and not b[to]:ss.append(([i,to],set(),(p&3)==1 and((us==0 and to>=28)or(us==1 and to<4))))
  return ss
 def E(b,us):
- s=0;m1=m2=0
+ s=0
  for i in range(32):
   p=b[i]
   if not p:continue
   c,r,f=p>>2,i>>2,(i&3)*2+(i>>2)%2;v=100 if(p&3)==1 else 300
-  if c==0:v+=[0,0,2,4,7,11,16,0][r];m1+=1
-  else:v+=[0,0,2,4,7,11,16,0][7-r];m2+=1
+  if c==0:v+=[0,0,2,4,7,11,16,0][r]
+  else:v+=[0,0,2,4,7,11,16,0][7-r]
   if(p&3)==2:d=min(f,7-f)+min(r,7-r);v+=3*d-6
   s+=v if c==0 else -v
- return (s*(m1+m2))//16 if us==0 else -(s*(m1+m2))//16
+ return s if us==0 else -s
 T,KLR,N,B={},{},0,20000
 def Q(b,us,a,bt):
  global N;N+=1;v=E(b,us)
@@ -76,8 +76,8 @@ def K(b,us,d,a,bt,p):
  if d<=0:return Q(b,us,a,bt)
  mvs=G(b,us)
  if not mvs:return-10000+p
- klrs=KLR.get(st,[])
- mvs.sort(key=lambda x:(x[0] in klrs,len(x[1]),x[2]),reverse=True)
+ tm=T[st][3]if st in T else None;klrs=KLR.get(st,[])
+ mvs.sort(key=lambda x:(x[0]==tm,x[0] in klrs,len(x[1]),x[2]),reverse=True)
  bs,bm,a0=-11000,None,a
  for m,cs,cr in mvs:
   if N>=B:break
@@ -99,7 +99,7 @@ def K(b,us,d,a,bt,p):
  return bs
 def C(pos,lgl):
  global N,T,KLR;sqs,sd,_=pos.split();b=[".bB..wW".find(c)for c in sqs];us=0 if sd=="b" else 1;bm=None
- N=0;T={};KLR={}
+ N=0;KLR={}
  for d in range(1,20):
   if N>=B:break
   sc=K(b,us,d,-11000,11000,0);st=(tuple(b),us)
